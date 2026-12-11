@@ -1,0 +1,7 @@
+# Old local binaries are not part of the source release.
+/tools/tor/
+
+# Keep per-user bridge configuration out of commits.
+*.torrc
+.env
+.env.*

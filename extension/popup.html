@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site Unblock</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="" width="28" height="28">
+      <div>
+        <div class="brand-name">Site Unblock</div>
+        <div class="brand-sub">route selected sites through a proxy</div>
+      </div>
+    </div>
+    <span class="pill off" id="status-pill">OFF</span>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="panel-title">Proxy</div>
+      <div class="presets">
+        <button class="preset" data-preset="tor">Tor <span>SOCKS5 9050</span></button>
+        <button class="preset" data-preset="ssh">SSH tunnel <span>SOCKS5 1080</span></button>
+        <button class="preset" data-preset="doh">DoH proxy <span>HTTP 8898</span></button>
+      </div>
+      <div class="grid">
+        <label>Type
+          <select id="type">
+            <option value="SOCKS5">SOCKS5</option>
+            <option value="PROXY">HTTP / CONNECT</option>
+          </select>
+        </label>
+        <label>Host
+          <input id="host" type="text" spellcheck="false" autocomplete="off">
+        </label>
+        <label>Port
+          <input id="port" type="number" min="1" max="65535" inputmode="numeric">
+        </label>
+      </div>
+      <div class="hint" id="proxy-hint">Start a local proxy first. Tor/SSH use SOCKS5; the DoH helper uses HTTP.</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        Domains
+        <button class="mini" id="add-current" title="Add the active tab's domain">+ current site</button>
+      </div>
+      <textarea id="domains" spellcheck="false" rows="8" placeholder="one domain per line"></textarea>
+      <label class="all-sites"><input type="checkbox" id="all-sites"> Route all websites through the proxy</label>
+      <div class="hint">Subdomains are included automatically. Keep CDN domains in the list when a site needs them.</div>
+    </section>
+
+    <section class="actions">
+      <button class="btn primary" id="enable">Enable</button>
+      <button class="btn" id="disable">Disable</button>
+      <button class="btn ghost" id="save">Save</button>
+    </section>
+
+    <section class="panel results" id="test-panel" hidden>
+      <div class="panel-title">Reachability test
+        <button class="mini" id="test">Run</button>
+      </div>
+      <p class="hint">Checks HTTPS responses for up to four saved domains, not page access or exit IP.</p>
+      <div id="test-results" class="test-results"></div>
+    </section>
+
+    <details class="advanced">
+      <summary>Setup / how this works</summary>
+      <ol>
+        <li><b>Tor:</b> install Tor from your package manager, then run <code>bash tools/start-tor.sh</code> and choose the Tor preset.</li>
+        <li><b>SSH tunnel:</b> run <code>ssh -N -D 127.0.0.1:1080 user@your-server</code> and choose the SSH preset.</li>
+        <li><b>DNS-only filtering:</b> run <code>node tools/doh-proxy.mjs</code> and choose the DoH preset.</li>
+        <li>Add domains and press Enable. If a page loads but its images or video do not, add the CDN domains it uses.</li>
+      </ol>
+    </details>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
